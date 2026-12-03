@@ -1,19 +1,19 @@
 // 3 Sensores
-const int PINO_BOTAO_RE  = 2;   // Botão para engatar/desengatar ré
-const int PINO_INCLINA   = 8;   // Sensor de Inclinação (SW 200D)
-const int PINO_TRIG      = 9;   // Ultrassônico Trig
-const int PINO_ECHO      = 10;  // Ultrassônico Echo
+const int PINO_BOTAO_RE  = 2;  
+const int PINO_INCLINA   = 8;   
+const int PINO_TRIG      = 9;   
+const int PINO_ECHO      = 10;  
 
 // 2 Atuadores (Sonoro e Visual)
-const int PINO_BUZZER    = 3;   // Piezo (Buzzer)
-const int PINO_LED_AZUL  = 4;   // LED Azul -> Indica apenas inclinação
-const int PINO_LED_R     = 5;   // LED RGB -> Vermelho
-const int PINO_LED_G     = 6;   // LED RGB -> Verde
-const int PINO_LED_B     = 7;   // LED RGB -> Azul
+const int PINO_BUZZER    = 3;   
+const int PINO_LED_AZUL  = 4;  
+const int PINO_LED_R     = 5;   
+const int PINO_LED_G     = 6;   
+const int PINO_LED_B     = 7;  
 
-const int DIST_ATENCAO = 50;    // Abaixo de 50 cm: Amarelo
-const int DIST_PERIGO  = 25;    // Abaixo de 25 cm: Vermelho (bipe rápido)
-const int DIST_CRITICA = 10;    // Abaixo de 10 cm: Vermelho (apito contínuo)
+const int DIST_ATENCAO = 50;   
+const int DIST_PERIGO  = 25;    
+const int DIST_CRITICA = 10;    
 
 bool reEngatada = false;
 bool estadoAnteriorBotao = HIGH;
@@ -59,7 +59,6 @@ void loop() {
   }
   estadoAnteriorBotao = leituraBotao;
 
-  // Se a ré não estiver engatada, mantém tudo desligado
   if (!reEngatada) {
     delay(20);
     return;
@@ -69,28 +68,22 @@ void loop() {
   long distancia = lerDistanciaCM();
   bool estaInclinado = (digitalRead(PINO_INCLINA) == LOW);
 
-  // 3. LED Azul: Indica APENAS se está inclinado
   digitalWrite(PINO_LED_AZUL, estaInclinado ? HIGH : LOW);
 
-  // 4. LED RGB e Buzzer: Indicam APENAS a distância / perigo
   if (distancia > DIST_ATENCAO) {
-    // Seguro (> 50 cm) -> Verde
     definirCorRGB(LOW, HIGH, LOW);
     noTone(PINO_BUZZER);
     estadoBipe = false;
   } 
   else if (distancia > DIST_PERIGO) {
-    // Atenção (26 a 50 cm) -> Amarelo (Vermelho + Verde)
     definirCorRGB(HIGH, HIGH, LOW);
     gerenciarBipe(500, 1200);
   } 
   else if (distancia > DIST_CRITICA) {
-    // Perigo (11 a 25 cm) -> Vermelho + Bipe rápido
     definirCorRGB(HIGH, LOW, LOW);
     gerenciarBipe(150, 1800);
   } 
   else {
-    // Crítico (<= 10 cm) -> Vermelho + Apito contínuo
     definirCorRGB(HIGH, LOW, LOW);
     tone(PINO_BUZZER, 2500);
   }
